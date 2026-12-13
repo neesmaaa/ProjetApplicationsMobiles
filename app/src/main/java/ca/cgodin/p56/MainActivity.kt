@@ -11,11 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import ca.cgodin.p56.data.api.creerRepasApi
 import ca.cgodin.p56.ui.theme.ProjetFinalTheme
-import ca.cgodin.p56.data.FavorisEnMemoire
 import ca.cgodin.p56.data.api.ApiRecettesRepo
 import ca.cgodin.p56.ui.navigation.RecettesApp
 import ca.cgodin.p56.ui.recettes.RecettesScreen
 import ca.cgodin.p56.ui.recettes.RecettesUiState
+import androidx.room.Room
+import ca.cgodin.p56.data.room.AppDatabase
+import ca.cgodin.p56.data.room.RoomFavoriRepository
 
 
 class MainActivity : ComponentActivity() {
@@ -30,7 +32,15 @@ class MainActivity : ComponentActivity() {
             }
         }*/
         val recettes = ApiRecettesRepo(creerRepasApi())
-        val favoris = FavorisEnMemoire()
+        // cree ou ouvre la base de donnees locale
+        val database = Room.databaseBuilder( //Fournit le contexte de l'application qui utilise Room
+            applicationContext,
+            AppDatabase::class.java,
+            "recettes_database" //definit le nom du fichier de base de donnees
+        ).build() //cree l'instance de la base de donnees
+
+        // cree le repository des favoris avec le dao
+        val favoris = RoomFavoriRepository(database.favoriDao()) //transmettre dao au repository pour executer le crud
         setContent {
             ProjetFinalTheme {
                 RecettesApp(recettes, favoris)
@@ -59,6 +69,7 @@ fun AppPreview() {
                 onReessayer = {},
                 onProfilClick = {}
             )
+
         }
     }
 }
