@@ -2,6 +2,7 @@ package ca.cgodin.p56.ui.navigation
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -38,14 +39,15 @@ fun RecettesApp(
     favoriRepository: FavoriRepository,
     navController: NavHostController = rememberNavController()
 ) {
-    val menu = listOf("recettes" to "Recettes", "favoris" to "Favoris", "profil" to "Profil")
+    // ==> choisir si on garde le btn Profile ici 
+    val menu = listOf("recipes" to "Recipes", "favorites" to "Favorites", "profile" to "Profile")
     val icones = listOf(Icons.Default.Home, Icons.Default.Favorite, Icons.Default.Person)
     val entree by navController.currentBackStackEntryAsState()
     val routeActuelle = entree?.destination?.route
 
     fun aller(route: String) {
         navController.navigate(route) {
-            popUpTo("recettes")
+            popUpTo("recipes")
             launchSingleTop = true
         }
     }
@@ -72,6 +74,8 @@ fun RecettesApp(
             Row(Modifier.padding(marges)) {
                 if (tablette) {
                     NavigationRail {
+                        // Centrer les boutons à la verticale
+                        Spacer(Modifier.weight(1f))
                         menu.forEachIndexed { i, (route, titre) ->
                             NavigationRailItem(
                                 selected = routeActuelle == route,
@@ -80,11 +84,12 @@ fun RecettesApp(
                                 label = { Text(titre) }
                             )
                         }
+                        Spacer(Modifier.weight(1f))
                     }
                 }
 
-                NavHost(navController = navController, startDestination = "recettes") {
-                    composable("recettes") {
+                NavHost(navController = navController, startDestination = "recipes") {
+                    composable("recipes") {
                         val vm = viewModel { RecettesViewModel(recetteRepository) }
                         val etat by vm.uiState.collectAsState()
                         RecettesScreen(
@@ -92,7 +97,7 @@ fun RecettesApp(
                             onRecetteClick = { id -> navController.navigate("detail/$id") },
                             onCategorieClick = { vm.charger(it) },
                             onReessayer = { vm.charger() },
-                            onProfilClick = { aller("profil") }
+                            onProfilClick = { aller("profile") }
                         )
                     }
                     composable("detail/{id}") { entreeDetail ->
@@ -106,8 +111,8 @@ fun RecettesApp(
                         )
                     }
                     // Ces deux écrans seront remplacés par ceux de Sarah
-                    composable("favoris") { Text("Écran des favoris") }
-                    composable("profil") { Text("Écran du profil") }
+                    composable("favorites") { Text("Favorites screen") }
+                    composable("profile") { Text("Profile screen") }
                 }
             }
         }

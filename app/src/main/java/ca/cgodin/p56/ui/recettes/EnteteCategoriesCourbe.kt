@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ca.cgodin.p56.ui.theme.OrangeCuisine
@@ -66,7 +67,9 @@ fun EnteteCategoriesCourbe(
     onProfilClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val hauteur = 230.dp
+    // reduire l'entete en paysage pour voir les recettes
+    val compact = LocalConfiguration.current.screenHeightDp < 500
+    val hauteur = if (compact) 150.dp else 230.dp
     val couleurs = MaterialTheme.colorScheme
     val couleurEcran = couleurs.background
     val couleurBande = couleurs.tertiary
@@ -129,31 +132,32 @@ fun EnteteCategoriesCourbe(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Person,
-                    contentDescription = "Profil",
+                    contentDescription = "Profile",
                     tint = couleurs.onSurface
                 )
             }
         }
 
-        Text(
-            text = "What are we cooking ?",
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 58.dp),
-            color = couleurTexte,
-            style = MaterialTheme.typography.titleLarge
-        )
-
+        if(!compact) {
+            Text(
+                text = "What are we cooking?",
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 58.dp),
+                color = couleurTexte,
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
         // nom de la categorie active, juste au-dessus de la courbe
         val titre = categories
             .firstOrNull { it.second == categorieSelectionnee }
-            ?.first ?: "Receipes"
+            ?.first ?: "Recipes"
 
         Text(
             text = titre,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 106.dp),
+                .padding(top = if (compact) 16.dp else 106.dp),
             color = couleurTexte,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.titleMedium

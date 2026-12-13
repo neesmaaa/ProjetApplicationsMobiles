@@ -29,7 +29,7 @@ fun DetailScreen(
     if (uiState.chargement) {
         CircularProgressIndicator()
     } else if (uiState.erreur || recette == null) {
-        Button(onClick = onReessayer) { Text("Réessayer") }
+        Button(onClick = onReessayer) { Text("Retry") }
     } else {
         LazyColumn(Modifier.padding(16.dp)) {
             item {
@@ -43,7 +43,7 @@ fun DetailScreen(
                     Icon(
                         imageVector = if (uiState.favori) Icons.Default.Favorite
                         else Icons.Default.FavoriteBorder,
-                        contentDescription = "Favori"
+                        contentDescription = "Favorite"
                     )
                 }
             }
