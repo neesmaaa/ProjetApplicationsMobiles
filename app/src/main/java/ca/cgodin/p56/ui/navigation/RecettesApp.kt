@@ -91,7 +91,8 @@ fun RecettesApp(
                             uiState = etat,
                             onRecetteClick = { id -> navController.navigate("detail/$id") },
                             onCategorieClick = { vm.charger(it) },
-                            onReessayer = { vm.charger() }
+                            onReessayer = { vm.charger() },
+                            onProfilClick = { aller("profil") }
                         )
                     }
                     composable("detail/{id}") { entreeDetail ->

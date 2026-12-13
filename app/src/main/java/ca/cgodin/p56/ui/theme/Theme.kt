@@ -16,6 +16,7 @@
 package ca.cgodin.p56.ui.theme
 
 import android.app.Activity
+
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -25,17 +26,42 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = OrangeCuisine,
+    onPrimary = SurfaceClaire,
+    primaryContainer = FondSelection,
+    onPrimaryContainer = TexteBrun,
+    secondary = VertHerbes,
+    onSecondary = SurfaceClaire,
+    tertiary = VertBande,
+    onTertiary = TexteBrun,
+    background = FondCreme,
+    onBackground = TexteBrun,
+    surface = SurfaceClaire,
+    onSurface = TexteBrun,
+
+    tertiaryContainer = VertDoux,
+    onTertiaryContainer = VertForet
+)
+
+private val DarkColorScheme = darkColorScheme(
+    primary = OrangeDoux,
+    onPrimary = FondBrun,
+    primaryContainer = SelectionSombre,
+    onPrimaryContainer = TexteCreme,
+    secondary = VertDoux,
+    onSecondary = FondBrun,
+    tertiary = VertFonce,
+    onTertiary = FondBrun,
+    background = FondBrun,
+    onBackground = TexteCreme,
+    surface = SurfaceBrune,
+    onSurface = TexteCreme,
+
+    tertiaryContainer = VertForet,
+    onTertiaryContainer = VertDoux
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -52,7 +78,7 @@ private val LightColorScheme = lightColorScheme(
 fun ProjetFinalTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

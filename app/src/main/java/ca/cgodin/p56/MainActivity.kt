@@ -5,28 +5,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.cgodin.p56.data.api.creerRepasApi
 import ca.cgodin.p56.ui.theme.ProjetFinalTheme
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.unit.dp
 import ca.cgodin.p56.data.FavorisEnMemoire
 import ca.cgodin.p56.data.api.ApiRecettesRepo
 import ca.cgodin.p56.ui.navigation.RecettesApp
 import ca.cgodin.p56.ui.recettes.RecettesScreen
-import ca.cgodin.p56.ui.recettes.RecettesViewModel
+import ca.cgodin.p56.ui.recettes.RecettesUiState
 
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        //enableEdgeToEdge()
     /*    setContent {
             ProjetFinalTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -47,15 +42,22 @@ class MainActivity : ComponentActivity() {
 @Preview(showBackground = true)
 @Composable
 fun AppPreview() {
-    ProjetFinalTheme() {
+    ProjetFinalTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            val vm = viewModel { RecettesViewModel(ApiRecettesRepo(creerRepasApi())) }
-            val etat by vm.uiState.collectAsState()
+            // cree un etat fictif pour la previsualisation
+            val etat = RecettesUiState(
+                categorie = "Dessert",
+                chargement = false,
+                recettes = emptyList(),
+                erreur = false
+            )
+
             RecettesScreen(
-                etat,
+                uiState = etat,
                 onRecetteClick = {},
-                onCategorieClick = { vm.charger(it) },
-                onReessayer = { vm.charger() }
+                onCategorieClick = {},
+                onReessayer = {},
+                onProfilClick = {}
             )
         }
     }
