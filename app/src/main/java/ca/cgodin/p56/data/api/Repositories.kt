@@ -6,7 +6,7 @@ interface RecetteRepository {
     suspend fun listeRecettes(categorie: String): List<Recette>
     suspend fun detail(id: String): RecetteDetail
 }
-
+//CRUD utilise Room + FavoriDao
 interface FavoriRepository {
     val favoris: Flow<List<Recette>>
     suspend fun ajouter(recette: Recette)
