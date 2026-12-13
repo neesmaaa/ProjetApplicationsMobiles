@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,7 +15,10 @@ import ca.cgodin.p56.data.api.creerRepasApi
 import ca.cgodin.p56.ui.theme.ProjetFinalTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.dp
+import ca.cgodin.p56.data.FavorisEnMemoire
 import ca.cgodin.p56.data.api.ApiRecettesRepo
+import ca.cgodin.p56.ui.navigation.RecettesApp
 import ca.cgodin.p56.ui.recettes.RecettesScreen
 import ca.cgodin.p56.ui.recettes.RecettesViewModel
 
@@ -30,18 +34,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }*/
+        val recettes = ApiRecettesRepo(creerRepasApi())
+        val favoris = FavorisEnMemoire()
         setContent {
             ProjetFinalTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    val vm = viewModel { RecettesViewModel(ApiRecettesRepo(creerRepasApi())) }
-                    val etat by vm.uiState.collectAsState()
-                    RecettesScreen(
-                        etat,
-                        onRecetteClick = {},
-                        onCategorieClick = { vm.charger(it) },
-                        onReessayer = { vm.charger() }
-                    )
-                }
+                RecettesApp(recettes, favoris)
             }
         }
     }
