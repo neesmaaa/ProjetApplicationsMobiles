@@ -66,12 +66,12 @@ fun RecettesScreen(
             }
         } else if (uiState.erreur) {
             Column(Modifier.padding(16.dp)) {
-                Text("Impossible de charger les recettes")
-                Button(onClick = onReessayer) { Text("Réessayer") }
+                Text("Could not load recipes")
+                Button(onClick = onReessayer) { Text("Retry") }
             }
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
+                columns = GridCells.Adaptive(160.dp),
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -120,7 +120,7 @@ fun RecettesScreen(
                                 color= MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Voir",
+                                text = "View",
                                 style = MaterialTheme.typography.labelSmall,
                                 color= MaterialTheme.colorScheme.onSurface
                             )
