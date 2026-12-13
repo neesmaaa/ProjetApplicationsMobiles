@@ -25,6 +25,13 @@ val OrangeBrule = Color(0xFFC8621E)
 val BrunOrangeFonce = Color(0xFF4A2A16)
 val PecheClair = Color(0xFFFFE6D5)
 
+// barre de navigation - theme clair
+val CremeNav = Color(0xFFFBEFE3)
+val BrunGris = Color(0xFF5E5149)
+
+// barre de navigation - theme sombre
+val BrunNav = Color(0xFF2E241F)
+val GrisCreme = Color(0xFFCDBFB3)
 
 //a voir :
 // variante rouge

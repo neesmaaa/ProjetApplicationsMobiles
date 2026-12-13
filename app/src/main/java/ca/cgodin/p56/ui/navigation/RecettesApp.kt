@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -28,6 +29,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ca.cgodin.p56.data.FavoriRepository
 import ca.cgodin.p56.data.RecetteRepository
+import ca.cgodin.p56.ui.favoris.FavorisScreen
+import ca.cgodin.p56.ui.favoris.FavorisViewModel
 import ca.cgodin.p56.ui.recettes.DetailScreen
 import ca.cgodin.p56.ui.recettes.DetailViewModel
 import ca.cgodin.p56.ui.recettes.RecettesScreen
@@ -58,7 +61,7 @@ fun RecettesApp(
         Scaffold(
             bottomBar = {
                 if (!tablette) {
-                    NavigationBar {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface)  {
                         menu.forEachIndexed { i, (route, titre) ->
                             NavigationBarItem(
                                 selected = routeActuelle == route,
@@ -111,7 +114,29 @@ fun RecettesApp(
                         )
                     }
                     // Ces deux écrans seront remplacés par ceux de Sarah
-                    composable("favorites") { Text("Favorites screen") }
+                    composable("favorites") {
+                        // cree le viewmodel avec le repository
+                        val vm = viewModel {
+                            FavorisViewModel(favoriRepository)
+                        }
+
+                        // observe les changements des favoris
+                        val etat by vm.uiState.collectAsState()
+
+                        // affiche la liste des favoris
+                        FavorisScreen(
+                            uiState = etat,
+
+                            onRecetteClick = { id ->
+                                navController.navigate("detail/$id")
+                            },
+
+                            onRetirerClick = { id ->
+                                vm.retirer(id)
+                            },
+                            onDecouvrirClick = { aller("recipes") }
+                        )
+                    }
                     composable("profile") { Text("Profile screen") }
                 }
             }

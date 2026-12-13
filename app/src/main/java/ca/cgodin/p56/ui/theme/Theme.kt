@@ -15,8 +15,6 @@
  */
 package ca.cgodin.p56.ui.theme
 
-import android.app.Activity
-
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +24,6 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
     primary = OrangeCuisine,
@@ -43,7 +40,11 @@ private val LightColorScheme = lightColorScheme(
     onSurface = TexteBrun,
 
     tertiaryContainer = VertDoux,
-    onTertiaryContainer = VertForet
+    onTertiaryContainer = VertForet,
+
+    secondaryContainer = VertDoux,
+    onSecondaryContainer = TexteBrun,
+    onSurfaceVariant = BrunGris,
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -61,7 +62,12 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = TexteCreme,
 
     tertiaryContainer = VertForet,
-    onTertiaryContainer = VertDoux
+    onTertiaryContainer = VertDoux,
+
+    secondaryContainer = SelectionSombre,
+    onSecondaryContainer = TexteCreme,
+    onSurfaceVariant = GrisCreme,
+
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),

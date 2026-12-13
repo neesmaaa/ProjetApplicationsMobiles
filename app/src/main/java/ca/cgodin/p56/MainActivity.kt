@@ -55,7 +55,7 @@ fun AppPreview() {
     ProjetFinalTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             // cree un etat fictif pour la previsualisation
-           /* val etat = RecettesUiState(
+            val etat = RecettesUiState(
                 categorie = "Dessert",
                 chargement = false,
                 recettes = emptyList(),
@@ -68,7 +68,7 @@ fun AppPreview() {
                 onCategorieClick = {},
                 onReessayer = {},
                 onProfilClick = {}
-            )*/
+            )
 
         }
     }
