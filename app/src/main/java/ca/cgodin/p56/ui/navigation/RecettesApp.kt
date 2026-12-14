@@ -28,7 +28,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ca.cgodin.p56.data.FavoriRepository
+import ca.cgodin.p56.data.ProfilRepository
 import ca.cgodin.p56.data.RecetteRepository
+import ca.cgodin.p56.ui.Profil.ProfilScreen
+import ca.cgodin.p56.ui.Profil.ProfilViewModel
 import ca.cgodin.p56.ui.favoris.FavorisScreen
 import ca.cgodin.p56.ui.favoris.FavorisViewModel
 import ca.cgodin.p56.ui.recettes.DetailScreen
@@ -40,6 +43,7 @@ import ca.cgodin.p56.ui.recettes.RecettesViewModel
 fun RecettesApp(
     recetteRepository: RecetteRepository,
     favoriRepository: FavoriRepository,
+    profilRepository: ProfilRepository,
     navController: NavHostController = rememberNavController()
 ) {
     // ==> choisir si on garde le btn Profile ici 
@@ -137,7 +141,25 @@ fun RecettesApp(
                             onDecouvrirClick = { aller("recipes") }
                         )
                     }
-                    composable("profile") { Text("Profile screen") }
+                    composable("profile") {
+                        // cree le viewmodel du profil
+                        val vm = viewModel {
+                            ProfilViewModel(profilRepository)
+                        }
+
+                        // observe les informations du profil
+                        val etat by vm.uiState.collectAsState()
+
+                        ProfilScreen(
+                            uiState = etat,
+                            onEnregistrer = { nom, photo, role ->
+                                vm.enregistrer(nom, photo, role)
+                            },
+                            onSupprimer = {
+                                vm.supprimer()
+                            }
+                        )
+                    }
                 }
             }
         }

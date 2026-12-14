@@ -18,6 +18,7 @@ import ca.cgodin.p56.ui.recettes.RecettesUiState
 import androidx.room.Room
 import ca.cgodin.p56.data.room.AppDatabase
 import ca.cgodin.p56.data.room.RoomFavoriRepository
+import ca.cgodin.p56.data.room.RoomProfilRepository
 
 
 class MainActivity : ComponentActivity() {
@@ -41,9 +42,11 @@ class MainActivity : ComponentActivity() {
 
         // cree le repository des favoris avec le dao
         val favoris = RoomFavoriRepository(database.favoriDao()) //transmettre dao au repository pour executer le crud
+        // cree le repository du profil
+        val profil = RoomProfilRepository(database.profilDao())
         setContent {
             ProjetFinalTheme {
-                RecettesApp(recettes, favoris)
+                RecettesApp(recettes, favoris,profil)
             }
         }
     }

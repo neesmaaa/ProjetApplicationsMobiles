@@ -1,5 +1,6 @@
 package ca.cgodin.p56.data
 
+import ca.cgodin.p56.data.api.Profil
 import kotlinx.coroutines.flow.Flow
 
 interface RecetteRepository {
