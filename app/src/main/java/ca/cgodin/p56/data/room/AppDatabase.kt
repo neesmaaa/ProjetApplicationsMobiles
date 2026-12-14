@@ -15,5 +15,7 @@ import androidx.room.RoomDatabase
 abstract class AppDatabase : RoomDatabase() {
 
     // donne acces aux operations sur les favoris
-   abstract fun favoriDao(): FavoriDao //Permet d'accéder aux opérations sur les favoris
+    abstract fun favoriDao(): FavoriDao //Permet d'accéder aux opérations sur les favoris
+    // donne acces aux operations sur le profil
+    abstract fun profilDao(): ProfilDao
 }
