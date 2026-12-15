@@ -9,5 +9,3 @@ data class RecetteDetail(
     val ingredients: List<String>,
     val instructions: String
 )
-
-data class Profil(val nom: String, val photoChemin: String, val role: String)

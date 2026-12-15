@@ -183,7 +183,7 @@ fun ProfilScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Modifier mon profil")
+                        Text("Edit my profile")
                     }
 
                     OutlinedButton(

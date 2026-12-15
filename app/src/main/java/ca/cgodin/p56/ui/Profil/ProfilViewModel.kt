@@ -42,7 +42,7 @@ class ProfilViewModel(
     fun enregistrer(nom: String, photo: String?, role: String) {
         if (nom.isBlank() || role.isBlank()) {
             _uiState.value = _uiState.value.copy(
-                erreur = "Le nom et le rôle sont obligatoires"
+                erreur = "Name and role are required"
             )
             return
         }
@@ -60,7 +60,7 @@ class ProfilViewModel(
                 _uiState.value = _uiState.value.copy(erreur = null)
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
-                    erreur = "Impossible d'enregistrer le profil"
+                    erreur = "Could not save the profile"
                 )
             }
         }
@@ -74,7 +74,7 @@ class ProfilViewModel(
                 _uiState.value = _uiState.value.copy(erreur = null)
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
-                    erreur = "Impossible de supprimer le profil"
+                    erreur = "Could not delete the profile"
                 )
             }
         }
