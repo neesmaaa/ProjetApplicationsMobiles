@@ -24,14 +24,7 @@ import ca.cgodin.p56.data.room.RoomProfilRepository
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //enableEdgeToEdge()
-    /*    setContent {
-            ProjetFinalTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    // Projet vide - 420-P56 (Cegep Gerald-Godin). Ton code commence ici.
-                }
-            }
-        }*/
+
         val recettes = ApiRecettesRepo(creerRepasApi())
         // cree ou ouvre la base de donnees locale
         val database = Room.databaseBuilder( //Fournit le contexte de l'application qui utilise Room

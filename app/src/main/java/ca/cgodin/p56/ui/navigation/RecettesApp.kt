@@ -38,6 +38,17 @@ import ca.cgodin.p56.ui.recettes.DetailScreen
 import ca.cgodin.p56.ui.recettes.DetailViewModel
 import ca.cgodin.p56.ui.recettes.RecettesScreen
 import ca.cgodin.p56.ui.recettes.RecettesViewModel
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 
 @Composable
 fun RecettesApp(
@@ -46,11 +57,14 @@ fun RecettesApp(
     profilRepository: ProfilRepository,
     navController: NavHostController = rememberNavController()
 ) {
-    // ==> choisir si on garde le btn Profile ici 
+    // À DÉCIDER : garder « Profile » dans le menu, ou seulement le bouton en haut de l'écran des recettes?
     val menu = listOf("recipes" to "Recipes", "favorites" to "Favorites", "profile" to "Profile")
     val icones = listOf(Icons.Default.Home, Icons.Default.Favorite, Icons.Default.Person)
     val entree by navController.currentBackStackEntryAsState()
     val routeActuelle = entree?.destination?.route
+
+    // recette affichée à droite en écran scindé (rememberSaveable : survit à la rotation)
+    var recetteChoisie by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun aller(route: String) {
         navController.navigate(route) {
@@ -60,12 +74,15 @@ fun RecettesApp(
     }
 
     BoxWithConstraints {
-        val tablette = maxWidth >= 600.dp
+        // paysage : le menu passe sur le côté (rail) ; portrait : barre en bas
+        val paysage = maxWidth > maxHeight
+        // écran scindé : seulement en paysage sur un écran assez grand (tablette)
+        val ecranScinde = paysage && maxWidth >= 840.dp && maxHeight >= 480.dp
 
         Scaffold(
             bottomBar = {
-                if (!tablette) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface)  {
+                if (!paysage) {
+                    NavigationBar {
                         menu.forEachIndexed { i, (route, titre) ->
                             NavigationBarItem(
                                 selected = routeActuelle == route,
@@ -79,9 +96,9 @@ fun RecettesApp(
             }
         ) { marges ->
             Row(Modifier.padding(marges)) {
-                if (tablette) {
+                if (paysage) {
                     NavigationRail {
-                        // Centrer les boutons à la verticale
+                        // les deux espaces egaux centrent les boutons à la verticale
                         Spacer(Modifier.weight(1f))
                         menu.forEachIndexed { i, (route, titre) ->
                             NavigationRailItem(
@@ -99,65 +116,93 @@ fun RecettesApp(
                     composable("recipes") {
                         val vm = viewModel { RecettesViewModel(recetteRepository) }
                         val etat by vm.uiState.collectAsState()
-                        RecettesScreen(
-                            uiState = etat,
-                            onRecetteClick = { id -> navController.navigate("detail/$id") },
-                            onCategorieClick = { vm.charger(it) },
-                            onReessayer = { vm.charger() },
-                            onProfilClick = { aller("profile") }
-                        )
+
+                        // en écran scinde, affiche la premiere recette tant que rien n'est choisi
+                        LaunchedEffect(etat.recettes, ecranScinde) {
+                            if (ecranScinde && recetteChoisie == null) {
+                                recetteChoisie = etat.recettes.firstOrNull()?.id
+                            }
+                        }
+
+                        if (ecranScinde) {
+                            // liste à gauche, detail à droite
+                            Row(Modifier.fillMaxSize()) {
+                                Box(Modifier.weight(0.45f)) {
+                                    RecettesScreen(
+                                        uiState = etat,
+                                        onRecetteClick = { id -> recetteChoisie = id },
+                                        onCategorieClick = { vm.charger(it) },
+                                        onReessayer = { vm.charger() },
+                                        onProfilClick = { aller("profile") }
+                                    )
+                                }
+                                Box(
+                                    Modifier.weight(0.55f).fillMaxHeight(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    val id = recetteChoisie
+                                    if (id == null) {
+                                        Text("Select a recipe")
+                                    } else {
+                                        // key = id : un ViewModel different pour chaque recette
+                                        val detailVm = viewModel(key = id) {
+                                            DetailViewModel(id, recetteRepository, favoriRepository)
+                                        }
+                                        val detailEtat by detailVm.uiState.collectAsState()
+                                        DetailScreen(
+                                            uiState = detailEtat,
+                                            onFavoriClick = { detailVm.basculerFavori() },
+                                            onReessayer = { detailVm.charger() }
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            // un seul panneau : le detail s'ouvre en plein ecran
+                            RecettesScreen(
+                                uiState = etat,
+                                onRecetteClick = { id -> navController.navigate("detail/$id") },
+                                onCategorieClick = { vm.charger(it) },
+                                onReessayer = { vm.charger() },
+                                onProfilClick = { aller("profile") }
+                            )
+                        }
                     }
                     composable("detail/{id}") { entreeDetail ->
                         val id = entreeDetail.arguments?.getString("id") ?: ""
                         val vm = viewModel { DetailViewModel(id, recetteRepository, favoriRepository) }
                         val etat by vm.uiState.collectAsState()
-                        DetailScreen(
-                            uiState = etat,
-                            onFavoriClick = { vm.basculerFavori() },
-                            onReessayer = { vm.charger() }
-                        )
-                    }
-                    // Ces deux écrans seront remplacés par ceux de Sarah
-                    composable("favorites") {
-                        // cree le viewmodel avec le repository
-                        val vm = viewModel {
-                            FavorisViewModel(favoriRepository)
+                        Column(Modifier.fillMaxSize()) {
+                            // fleche de retour : revient à l'ecran precedent (recettes ou favoris)
+                            IconButton(onClick = { navController.popBackStack() }) {
+                                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                            }
+                            Box(Modifier.weight(1f)) {
+                                DetailScreen(
+                                    uiState = etat,
+                                    onFavoriClick = { vm.basculerFavori() },
+                                    onReessayer = { vm.charger() }
+                                )
+                            }
                         }
-
-                        // observe les changements des favoris
+                    }
+                    composable("favorites") {
+                        val vm = viewModel { FavorisViewModel(favoriRepository) }
                         val etat by vm.uiState.collectAsState()
-
-                        // affiche la liste des favoris
                         FavorisScreen(
                             uiState = etat,
-
-                            onRecetteClick = { id ->
-                                navController.navigate("detail/$id")
-                            },
-
-                            onRetirerClick = { id ->
-                                vm.retirer(id)
-                            },
+                            onRecetteClick = { id -> navController.navigate("detail/$id") },
+                            onRetirerClick = { id -> vm.retirer(id) },
                             onDecouvrirClick = { aller("recipes") }
                         )
                     }
                     composable("profile") {
-                        // cree le viewmodel du profil
-                        val vm = viewModel {
-                            ProfilViewModel(profilRepository)
-                        }
-
-                        // observe les informations du profil
+                        val vm = viewModel { ProfilViewModel(profilRepository) }
                         val etat by vm.uiState.collectAsState()
-
                         ProfilScreen(
                             uiState = etat,
-                            onEnregistrer = { nom, photo, role ->
-                                vm.enregistrer(nom, photo, role)
-                            },
-                            onSupprimer = {
-                                vm.supprimer()
-                            }
+                            onEnregistrer = { nom, photo, role -> vm.enregistrer(nom, photo, role) },
+                            onSupprimer = { vm.supprimer() }
                         )
                     }
                 }
