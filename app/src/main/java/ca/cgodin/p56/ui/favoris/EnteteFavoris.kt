@@ -76,9 +76,9 @@ fun EnteteFavoris(nombre: Int) {
             )
             Text(
                 text = when (nombre) {
-                    0 -> "Aucune recette sauvegardée"
-                    1 -> "1 recette sauvegardée"
-                    else -> "$nombre recettes sauvegardées"
+                    0 -> "No recipe saved"
+                    1 -> "1 recipe saved"
+                    else -> "$nombre recipes saved"
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = couleurTexte.copy(alpha = 0.8f)

@@ -83,19 +83,48 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun ProjetFinalTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
+    role: String? = null,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
+    // 1. le theme de depart (ton code d'avant, juste renomme)
+    val base = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
+    }
+    val colorScheme = if (darkTheme) base else when (role) {
+        "Beginner" -> base.copy(
+            background = FondVert,
+            primary = VertFonce,
 
+            tertiary = VertBande,
+            tertiaryContainer = VertPale,
+            onTertiaryContainer = VertTexte,
+            secondaryContainer = VertPastille
+        )
+        "Home cook" -> base.copy(
+            background = FondCreme,
+            primary = OrangeFonce,
+
+            tertiary = OrangeBande,
+            tertiaryContainer = OrangePeche,
+            onTertiaryContainer = BrunOrange,
+            secondaryContainer = OrangePastille
+        )
+        "Chef" -> base.copy(
+            background = FondRose,
+            primary = RougeFonce,
+
+            tertiary = RougeBande,
+            tertiaryContainer = RosePale,
+            onTertiaryContainer = BrunRouge,
+            secondaryContainer = RosePastille
+        )
+        else -> base
     }
 
     MaterialTheme(

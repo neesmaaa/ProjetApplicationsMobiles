@@ -3,10 +3,12 @@ package ca.cgodin.p56
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import ca.cgodin.p56.data.ProfilRepository
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import ca.cgodin.p56.data.api.creerRepasApi
@@ -36,10 +38,12 @@ class MainActivity : ComponentActivity() {
         // cree le repository des favoris avec le dao
         val favoris = RoomFavoriRepository(database.favoriDao()) //transmettre dao au repository pour executer le crud
         // cree le repository du profil
-        val profil = RoomProfilRepository(database.profilDao())
+        val profilRepo = RoomProfilRepository(database.profilDao())
         setContent {
-            ProjetFinalTheme {
-                RecettesApp(recettes, favoris,profil)
+            // lit le profil dans room pour connaitre le role
+            val profil by profilRepo.profil.collectAsState(initial = null)
+            ProjetFinalTheme(role = profil?.role) {
+                RecettesApp(recettes, favoris,profilRepo)
             }
         }
     }
